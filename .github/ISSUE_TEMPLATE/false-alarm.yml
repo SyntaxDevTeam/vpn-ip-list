@@ -1,0 +1,18 @@
+name: False alarm / Fałszywy alarm
+description: An address on the list is not a VPN / Adres z listy nie jest VPN-em
+labels: [false-alarm]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Do not post a player's address without their consent; the /24 range (for example 203.0.113.0/24) is enough.
+        Zgłoszenia są publiczne. Nie podawaj IP gracza bez jego zgody; wystarczy zakres /24.
+        In LoginCoreX you can fix it at once with `ip-intelligence.exceptions.allow`.
+  - type: input
+    id: range
+    attributes: { label: Address range / Zakres, placeholder: 203.0.113.0/24 }
+    validations: { required: true }
+  - type: textarea
+    id: reason
+    attributes: { label: "Why is it not a VPN? / Dlaczego to nie VPN?", description: "Internet provider, connection type, links" }
+    validations: { required: true }

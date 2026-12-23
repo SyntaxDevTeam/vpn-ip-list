@@ -1,0 +1,58 @@
+name: Build and publish list
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+    inputs:
+      approve:
+        description: "Publish despite a suspicious change. Read the failed run first."
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Test
+        run: python3 -m unittest discover -s tests
+      - name: Get the published list
+        run: |
+          status=0
+          git ls-remote --exit-code --heads origin data > /dev/null || status=$?
+          if [ "$status" -eq 0 ]; then
+            git fetch --depth=1 origin data
+            git worktree add -B data published FETCH_HEAD
+          elif [ "$status" -eq 2 ]; then
+            git worktree add --orphan -b data published
+          else
+            exit "$status"
+          fi
+      - name: Build
+        env:
+          APPROVE: ${{ inputs.approve }}
+        run: |
+          if [ "$APPROVE" = "true" ]; then
+            python3 build.py --output published --approve
+          else
+            python3 build.py --output published
+          fi
+      - name: Publish
+        working-directory: published
+        run: |
+          git add vpn-ipv4.txt vpn-ipv6.txt stats.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update VPN list"
+          git push origin data

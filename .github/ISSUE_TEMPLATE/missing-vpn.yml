@@ -1,0 +1,18 @@
+name: Missing VPN / Brakujący VPN
+description: A VPN service or address is not detected / VPN nie jest wykrywany
+labels: [missing-vpn]
+body:
+  - type: input
+    id: service
+    attributes: { label: VPN service / Usługa VPN }
+    validations: { required: true }
+  - type: textarea
+    id: addresses
+    attributes: { label: Server addresses or ranges / Adresy lub zakresy serwerów }
+    validations: { required: true }
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Source / Źródło
+      description: "Public server list or your own test. Results from proxycheck.io or similar services are not accepted. / Bez wyników z proxycheck.io i podobnych usług."
+    validations: { required: true }
